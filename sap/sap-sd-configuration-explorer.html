@@ -8,7 +8,12 @@
 <option value="bje">Public Edition BJE · comparison</option>
 </select>
 <p id="variantHint" class="small muted"></p>
-</div><label for="warehouse">Warehouse execution</label><select id="warehouse"><option value="im">Inventory Management / non-EWM</option><option value="ewm">Embedded EWM</option><option value="3pl">External 3PL / WMS</option><option value="hybrid">Hybrid: MTS 3PL / MTO EWM</option></select><div style="height:10px"></div><label for="outputFramework">Output framework</label><select id="outputFramework"><option value="opd">S/4HANA Output Management</option><option value="nast">Classic NAST (where supported)</option></select><div style="height:10px"></div><label for="deliveryPolicy">Delivery policy</label><select id="deliveryPolicy"><option value="partial">Partial shipments allowed</option><option value="complete">Complete delivery requested</option></select><div style="height:10px"></div><label for="atpMode">ATP mode</label><select id="atpMode"><option value="classic">Classic ATP</option><option value="advanced">Advanced ATP (scope dependent)</option></select><div style="height:10px"></div><label for="customerChannel">Invoice channel</label><select id="customerChannel"><option value="both">PDF and/or EDI (partner rules)</option><option value="pdf">PDF only</option><option value="edi">EDI 810 only</option></select><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>Configuration navigator</h3><div class="nav" id="nav"></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><div id="progressText" class="small"></div><div class="progress"><i id="progressBar"></i></div><div class="row"><button id="reset">Reset checklist</button></div><p class="small muted">Progress is stored locally by scenario, warehouse, output framework and selected design policies. Dedicated TAK has its own checklist.</p></aside><main><section class="panel" id="overview"><div class="row"><span class="tag teal">Scenario blueprint</span><span class="tag grey">Illustrative configuration</span></div><h2 id="scenarioTitle" style="margin-top:10px"></h2><p id="scenarioDesc"></p><div class="tiles" id="tiles"></div><div class="flow" id="flow"></div><p class="small muted">Select a process node to jump to its configuration module. Document keys are conventional English examples; verify actual keys and assignments in your client.</p><div class="note" id="scenarioNote"></div></section><section class="panel" id="scopePanel">
+</div><div id="stoControls" class="hidden">
+<label for="stoVariant">Stock transfer variant</label>
+<select id="stoVariant"><option value="same">Same company code</option><option value="cross">Cross-company with billing</option></select>
+<label for="stoReceive">Receiving warehouse</label>
+<select id="stoReceive"><option value="im">Inventory Management</option><option value="ewm">Embedded EWM</option></select>
+</div><label id="warehouseLabel" for="warehouse">Warehouse execution</label><select id="warehouse"><option value="im">Inventory Management / non-EWM</option><option value="ewm">Embedded EWM</option><option value="3pl">External 3PL / WMS</option><option value="hybrid">Hybrid: MTS 3PL / MTO EWM</option></select><div style="height:10px"></div><label for="outputFramework">Output framework</label><select id="outputFramework"><option value="opd">S/4HANA Output Management</option><option value="nast">Classic NAST (where supported)</option></select><div style="height:10px"></div><div id="deliveryPolicyControl"><label for="deliveryPolicy">Delivery policy</label><select id="deliveryPolicy"><option value="partial">Partial shipments allowed</option><option value="complete">Complete delivery requested</option></select></div><div style="height:10px"></div><div id="atpModeControl"><label for="atpMode">ATP mode</label><select id="atpMode"><option value="classic">Classic ATP</option><option value="advanced">Advanced ATP (scope dependent)</option></select></div><div style="height:10px"></div><div id="customerChannelControl"><label for="customerChannel">Invoice channel</label><select id="customerChannel"><option value="both">PDF and/or EDI (partner rules)</option><option value="pdf">PDF only</option><option value="edi">EDI 810 only</option></select></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h3>Configuration navigator</h3><div class="nav" id="nav"></div><hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><div id="progressText" class="small"></div><div class="progress"><i id="progressBar"></i></div><div class="row"><button id="reset">Reset checklist</button></div><p class="small muted">Progress is stored locally by scenario, warehouse, output framework and selected design policies. Dedicated TAK has its own checklist.</p></aside><main><section class="panel" id="overview"><div class="row"><span class="tag teal">Scenario blueprint</span><span class="tag grey">Illustrative configuration</span></div><h2 id="scenarioTitle" style="margin-top:10px"></h2><p id="scenarioDesc"></p><div class="tiles" id="tiles"></div><div class="flow" id="flow"></div><p class="small muted">Select a process node to jump to its configuration module. Document keys are conventional English examples; verify actual keys and assignments in your client.</p><div class="note" id="scenarioNote"></div></section><section class="panel" id="scopePanel">
 <h2>SAP Best Practices scope references</h2>
 <p class="muted">Use these Public Edition process references for fit-to-standard comparison. Check release, country and activated scope in SAP Signavio Process Navigator.</p>
 <div id="scopeLinks"></div>
@@ -91,22 +96,22 @@ function matrix(s,o,w,out,key){const phys=['out','in'].includes(s.kind);return [
 function tests(s,w,key){let a=[`Create order ${s.order} in VA01 with test customer and material; inspect item ${s.item}, pricing, partners and schedule ${s.schedule}.`];if(s.kind==='third')a.push('Verify PR in order document flow; convert to PO, confirm supplier direct shipment, post supplier invoice (MIRO), then check customer billing due quantity.');else if(s.kind==='service')a.push('Verify no physical delivery required; check order-related billing relevance and service completion/approval as designed.');else{a.push(`Create reference delivery ${s.delivery} using the appropriate delivery worklist or VL01N; verify shipping/receiving point, quantity and storage location.`);if(w==='ewm')a.push('Verify EWM delivery exists in /SCWM/MON; process tasks and post goods movement in EWM. Verify S/4 status, material document and any FI posting; test reversal and failed message recovery.');else a.push(`Execute ${s.kind==='in'?'goods receipt for returns (e.g. VL02N where applicable)':'picking and PGI via VL02N'}; verify movement ${s.movement}.`);if(s.kind==='in')a.push('Validate stock disposition/inspection and approval for customer credit; do not assume receipt immediately makes credit or inventory valuation correct.');}a.push(`Create billing ${s.billing} (VF01/VF04 as applicable); verify quantity, tax, pricing, document flow and FI posting.`);if(key==='inter')a.push('Create internal IV billing; verify delivering company revenue, selling company payable/expense, internal price and reconciliation across company codes.');a.push('Inspect output preview and dispatch status. Test missing recipient/condition and controlled repeat output.','Run negative tests: invalid sales area, missing determination, billing block, closed FI period and missing G/L. Verify rejection or recoverable error.','Reconcile order → delivery/procurement → billing → accounting; test cancellation/reversal in correct sequence and document evidence.');return a;}
 function postings(s,key){let p;if(s.kind==='in')p=[['Return receipt','Stock quantity update; FI only if valuated stock movement (651 commonly non-valuated).'],['Return credit','Dr sales returns/revenue reduction; Dr tax liability reversal (if applicable); Cr customer receivable.']];else if(s.kind==='third')p=[['Supplier invoice','Dr expense or GR/IR as designed; Cr vendor payable.'],['F2 customer invoice','Dr customer receivable; Cr sales revenue; Cr tax payable if applicable.']];else if(s.kind==='service')p=[['F2 customer invoice','Dr customer receivable; Cr service revenue; Cr tax payable if applicable.']];else p=[['601 goods issue','Dr COGS; Cr inventory (valuated stock).'],['F2 customer invoice','Dr customer receivable; Cr sales revenue; Cr tax payable if applicable.']];if(key==='inter')p.push(['IV internal invoice','Delivering entity: Dr intercompany receivable; Cr intercompany revenue. Selling entity: Dr intercompany expense/cost or clearing; Cr intercompany payable when invoice received.']);return p;}
 let current=[],currentScenario=null,org=Object.fromEntries(orgFields.map(([k,l,v])=>[k,v])),done=new Set();let opened=new Set(['needs','enterprise','order']);let previousKey='';
-function ctx(){return {key:$('scenario').value,s:S[$('scenario').value],w:$('warehouse').value,out:$('outputFramework').value};}function storageKey(){let {key,w,out}=ctx();return 'simlyfy-sd-v1.1:'+key+':'+w+':'+out+':'+settings().delivery+':'+settings().atp+':'+settings().channel+(selectedVariant(key)==='tak'?':tak':'');}function getDone(){try{return new Set(JSON.parse(localStorage.getItem(storageKey())||'[]'));}catch{return new Set();}}function saveDone(){try{localStorage.setItem(storageKey(),JSON.stringify([...done]));}catch{}}function saveOrg(){try{localStorage.setItem('simlyfy-sd-v1-org',JSON.stringify(org));}catch{}}function loadOrg(){try{let v=JSON.parse(localStorage.getItem('simlyfy-sd-v1-org')||'{}');for(const k of Object.keys(org))if(typeof v[k]==='string')org[k]=v[k].slice(0,12);}catch{}}function jump(id){let el=$(id);if(el){if(el.tagName==='DETAILS'){el.open=true;opened.add(id);}el.scrollIntoView({behavior:'smooth',block:'start'});}}
-function renderFields(){let {key,s,w}=ctx();$('fields').innerHTML=orgFields.filter(([k])=>k==='wh'?['ewm','hybrid'].includes(w)&&['out','in'].includes(s.kind):['extPlant','extSl','extShip','extPartner'].includes(k)?['3pl','hybrid'].includes(w):['dcc','iso'].includes(k)?key==='inter':true).map(([k,l])=>`<div><label for="org_${k}">${esc(l)}</label><input id="org_${k}" data-org="${k}" maxlength="12" value="${esc(org[k])}"></div>`).join('');document.querySelectorAll('[data-org]').forEach(el=>el.addEventListener('input',()=>{org[el.dataset.org]=el.value.trim().toUpperCase();saveOrg();render(false);}));}
-function render(resetFields=true){let {key,s,w,out}=ctx();let physical=['out','in'].includes(s.kind);$('warehouse').disabled=!physical;if(!physical&&w!=='im'){ $('warehouse').value='im';w='im';}if(previousKey!==storageKey()){previousKey=storageKey();done=getDone();}if(resetFields)renderFields();currentScenario={key,s,w,out};current=config(s,org,w,out,key);$('scenarioTitle').textContent=s.title;$('scenarioDesc').textContent=s.desc;$('scenarioNote').textContent=s.note+(w==='ewm'?' Warehouse execution is embedded EWM; EWM returns mapping must be verified for your release.':'');$('tiles').innerHTML=[['Order type',s.order],['Item category',s.item],['Schedule line',s.schedule],['Delivery type',s.delivery],['Billing type',s.billing]].map(([k,v])=>`<div class="tile"><span>${k}</span><b>${esc(v)}</b></div>`).join('');$('flow').innerHTML=flow(s,w,key).map(([l,c,m,cl],i)=>(i?'<span class="arrow" aria-hidden="true">→</span>':'')+`<button class="node ${cl||''}" data-jump="${m}"><small>${esc(l)}</small><b>${esc(c)}</b></button>`).join('');$('orgDiagram').innerHTML=`<div class="row"><span class="tag">Company ${esc(org.cc)}</span> → <span class="tag">Sales org ${esc(org.so)}</span> → <span class="tag teal">Sales area ${esc(org.so)}/${esc(org.dc)}/${esc(org.dv)}</span> → <span class="tag">Plant ${esc(org.plant)} (${esc(key==='inter'?org.dcc:org.cc)})</span>${physical?` → <span class="tag">Storage ${esc(org.sl)}</span> <span class="tag">Shipping point ${esc(org.ship)}</span>`:''}${w==='ewm'?` → <span class="tag teal">EWM ${esc(org.wh)}</span>`:''}</div>`;$('orgWarning').textContent=key==='inter'&&org.cc===org.dcc?'⚠ Selling and delivering company codes must differ for classic intercompany.':Object.entries(org).some(([k,v])=>!v&&document.getElementById('org_'+k))?'⚠ Complete all visible organization keys.':'Organization keys are examples; assignments shown are proposed, not validated against SAP.';$('matrix').innerHTML=matrix(s,org,w,out,key).map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('');$('tests').innerHTML=tests(s,w,key).map(t=>`<li>${esc(t)}</li>`).join('');$('postings').innerHTML=postings(s,key).map(([l,t])=>`<div class="tile" style="margin:6px 0"><strong>${esc(l)}</strong><p style="margin:4px 0">${esc(t)}</p></div>`).join('');$('nav').innerHTML=current.map((m,i)=>`<button data-jump="${m.id}">${String(i+1).padStart(2,'0')} · ${esc(m.title)}</button>`).join('')+'<button data-jump="validation">✓ End-to-end validation</button><button data-jump="references">↗ SAP references</button>';renderModules();document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>jump(b.dataset.jump));}
+function ctx(){return {key:$('scenario').value,s:$('scenario').value==='sto'?stoModel():S[$('scenario').value],w:$('warehouse').value,out:$('outputFramework').value};}function storageKey(){let {key,w,out}=ctx();if(key==='sto')return ['sap-sd-sto',w,out,val('stoVariant','same'),val('stoReceive','im')].join(':');return 'simlyfy-sd-v1.1:'+key+':'+w+':'+out+':'+settings().delivery+':'+settings().atp+':'+settings().channel+(selectedVariant(key)==='tak'?':tak':'');}function getDone(){try{return new Set(JSON.parse(localStorage.getItem(storageKey())||'[]'));}catch{return new Set();}}function saveDone(){try{localStorage.setItem(storageKey(),JSON.stringify([...done]));}catch{}}function saveOrg(){try{localStorage.setItem('simlyfy-sd-v1-org',JSON.stringify(org));}catch{}}function loadOrg(){try{let v=JSON.parse(localStorage.getItem('simlyfy-sd-v1-org')||'{}');for(const k of Object.keys(org))if(typeof v[k]==='string')org[k]=v[k].slice(0,12);}catch{}}function jump(id){let el=$(id);if(el){if(el.tagName==='DETAILS'){el.open=true;opened.add(id);}el.scrollIntoView({behavior:'smooth',block:'start'});}}
+function renderFields(){let {key,s,w}=ctx();$('fields').innerHTML=orgFields.filter(([k])=>k.startsWith('sto')?key==='sto'&&(k!=='stoCc'||s.cross)&&(k!=='stoWh'||val('stoReceive','im')==='ewm'):k==='dv'||k==='dc'||k==='so'?key!=='sto':k==='wh'?['ewm','hybrid'].includes(w)&&['out','in','sto'].includes(s.kind):['extPlant','extSl','extShip','extPartner'].includes(k)?['3pl','hybrid'].includes(w):['dcc','iso'].includes(k)?key==='inter':true).map(([k,l])=>`<div><label for="org_${k}">${esc(l)}</label><input id="org_${k}" data-org="${k}" maxlength="12" value="${esc(org[k])}"></div>`).join('');document.querySelectorAll('[data-org]').forEach(el=>el.addEventListener('input',()=>{org[el.dataset.org]=el.value.trim().toUpperCase();saveOrg();render(false);}));}
+function render(resetFields=true){let {key,s,w,out}=ctx();let physical=['out','in','sto'].includes(s.kind);$('warehouse').disabled=!physical;if(!physical&&w!=='im'){ $('warehouse').value='im';w='im';}if(previousKey!==storageKey()){previousKey=storageKey();done=getDone();}if(resetFields)renderFields();currentScenario={key,s,w,out};current=config(s,org,w,out,key);$('scenarioTitle').textContent=s.title;$('scenarioDesc').textContent=s.desc;$('scenarioNote').textContent=s.note+(w==='ewm'?' Warehouse execution is embedded EWM; EWM returns mapping must be verified for your release.':'');$('tiles').innerHTML=[[key==='sto'?'Purchasing document':'Order type',s.order],['Item category',s.item],['Schedule line',s.schedule],['Delivery type',s.delivery],['Billing type',s.billing]].map(([k,v])=>`<div class="tile"><span>${k}</span><b>${esc(v)}</b></div>`).join('');$('flow').innerHTML=flow(s,w,key).map(([l,c,m,cl],i)=>(i?'<span class="arrow" aria-hidden="true">→</span>':'')+`<button class="node ${cl||''}" data-jump="${m}"><small>${esc(l)}</small><b>${esc(c)}</b></button>`).join('');$('orgDiagram').innerHTML=`<div class="row"><span class="tag">Company ${esc(org.cc)}</span> → <span class="tag">Sales org ${esc(org.so)}</span> → <span class="tag teal">Sales area ${esc(org.so)}/${esc(org.dc)}/${esc(org.dv)}</span> → <span class="tag">Plant ${esc(org.plant)} (${esc(key==='inter'?org.dcc:org.cc)})</span>${physical?` → <span class="tag">Storage ${esc(org.sl)}</span> <span class="tag">Shipping point ${esc(org.ship)}</span>`:''}${w==='ewm'?` → <span class="tag teal">EWM ${esc(org.wh)}</span>`:''}</div>`;$('orgWarning').textContent=key==='inter'&&org.cc===org.dcc?'⚠ Selling and delivering company codes must differ for classic intercompany.':Object.entries(org).some(([k,v])=>!v&&document.getElementById('org_'+k))?'⚠ Complete all visible organization keys.':'Organization keys are examples; assignments shown are proposed, not validated against SAP.';$('matrix').innerHTML=matrix(s,org,w,out,key).map(r=>`<tr>${r.map(v=>`<td>${esc(v)}</td>`).join('')}</tr>`).join('');$('tests').innerHTML=tests(s,w,key).map(t=>`<li>${esc(t)}</li>`).join('');$('postings').innerHTML=postings(s,key).map(([l,t])=>`<div class="tile" style="margin:6px 0"><strong>${esc(l)}</strong><p style="margin:4px 0">${esc(t)}</p></div>`).join('');$('nav').innerHTML=current.map((m,i)=>`<button data-jump="${m.id}">${String(i+1).padStart(2,'0')} · ${esc(m.title)}</button>`).join('')+'<button data-jump="validation">✓ End-to-end validation</button><button data-jump="references">↗ SAP references</button>';renderModules();document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>jump(b.dataset.jump));}
 function renderModules(){const q=$('search').value.trim().toLowerCase();let n=0;$('modules').innerHTML=current.map((m,i)=>{let steps=m.steps.filter(s=>!q||[m.title,m.desc,...Object.values(s)].join(' ').toLowerCase().includes(q));if(!steps.length)return '';n+=steps.length;return `<details class="module" id="${m.id}" ${opened.has(m.id)||q?'open':''}><summary><span class="tag">${String(i+1).padStart(2,'0')}</span> ${esc(m.title)} <span class="count" data-count="${m.id}"></span></summary><div class="step muted">${esc(m.desc)}</div>${steps.map((s,j)=>`<div class="step"><div class="stephead"><input type="checkbox" data-step="${s.id}" aria-label="Complete ${esc(s.title)}" ${done.has(s.id)?'checked':''}><h4>${esc(s.title)} <span class="tag">${esc(s.tc)}</span></h4></div><div class="path"><strong>IMG:</strong> ${esc(s.path)}</div><p><strong>Configure:</strong> ${esc(s.action)}</p><p class="values"><strong>Example settings:</strong> ${esc(s.values)}</p><p class="small"><strong>Validate:</strong> ${esc(s.verify)}</p></div>`).join('')}</details>`;}).join('');$('empty').classList.toggle('hidden',n!==0);document.querySelectorAll('details.module').forEach(d=>d.addEventListener('toggle',()=>{if(!q){if(d.open)opened.add(d.id);else opened.delete(d.id);}}));document.querySelectorAll('[data-step]').forEach(c=>c.onchange=()=>{c.checked?done.add(c.dataset.step):done.delete(c.dataset.step);saveDone();progress();});progress();}
 function progress(){let all=current.flatMap(m=>m.steps),complete=all.filter(s=>done.has(s.id)).length;$('progressText').textContent=`${complete} of ${all.length} configuration steps checked`;$('progressBar').style.width=`${all.length?complete/all.length*100:0}%`;document.querySelectorAll('[data-count]').forEach(el=>{let steps=current.find(m=>m.id===el.dataset.count).steps;el.textContent=`${steps.filter(s=>done.has(s.id)).length}/${steps.length} complete`;});}
 function csv(){
   const {key,s,w,out}=currentScenario;
-  const variant=selectedVariant(key);
-  const baseline=variant==='tak'?'Dedicated TAK · client verification':variant?'Classic strategy 20 · TAN':'—';
+  const variant=key==='sto'?val('stoVariant','same'):selectedVariant(key);
+  const baseline=key==='sto'?(s.cross?'Classic cross-company STO with billing':'Two-step same-company STO'):variant==='tak'?'Dedicated TAK · client verification':variant?'Classic strategy 20 · TAN':'—';
   const scopes=scopeIds(key,w);
   const t=settings();
-  const header=['Scenario','Selected MTO view','Configuration basis','Scope references','Warehouse','Output','Delivery policy','ATP','Invoice channel','Module','Step','Transaction / app','IMG path','Configure','Example settings','Validate','Checked','Source'];
-  const context=[s.title,variant||'—',baseline,scopes.join(' / '),w,out,t.delivery,t.atp,t.channel];
+  const header=['Scenario','Selected variant','Configuration basis','Scope references','Warehouse','Output','Delivery policy','ATP','Invoice channel','Module','Step','Transaction / app','IMG path','Configure','Example settings','Validate','Checked','Source'];
+  const context=[s.title,variant||'—',baseline,scopes.join(' / '),key==='sto'?`Supply: ${w}; receipt: ${val('stoReceive','im')}`:w,out,...(key==='sto'?['Two-step','STO checking rule','Internal as configured']:[t.delivery,t.atp,t.channel])];
   const rows=[header,...current.flatMap(m=>m.steps.map(x=>[
     ...context,m.title,x.title,x.tc,x.path,x.action,x.values,x.verify,done.has(x.id)?'Yes':'No',
-    x.id==='takEvidence'?official.tak:''
+    key==='sto'?(s.cross?stoCrossSource:stoSource):x.id==='takEvidence'?official.tak:''
   ]))];
   if(variant==='bje'){
     const cloud=[s.title,variant,'Public Edition BJE · reference only','BJE','Scope-specific','Scope-specific','Scope-specific','Scope-specific','Scope-specific'];
@@ -158,13 +163,14 @@ const scopeNames = {
   BD9:'Sell from Stock', BDD:'Lean Customer Returns', BDK:'Third-Party Sales Without Shipping Notification',
   '1HO':'Domestic Intercompany Sales Order Processing', '2EQ':'Sale of Services',
   BJE:'MTO Finished Goods Sales and Final Assembly', '1BM':'MTO Semifinished Goods Planning and Assembly',
-  '1ZQ':'Logistics with Third-Party Warehouse Management'
+  '1ZQ':'Logistics with Third-Party Warehouse Management', '1P9':'Intercompany Stock Transfer (classic)', '5HP':'Advanced Intercompany Stock Transfer', '5D2':'Advanced Intercompany Sales'
 };
 function scopeIds(key,w){
   const ids={
-    standard:['BD9'], returns:['BDD'], third:['BDK'], inter:['1HO'], service:['2EQ'],
+    standard:['BD9'], returns:['BDD'], third:['BDK'], inter:['1HO','5D2'], service:['2EQ'],
     mto:['BJE','1BM'], mixed:['BD9','BJE','1BM'], international:['BD9'], globalmix:['BD9','BJE','1BM']
   }[key] || [];
+  if(key==='sto')return stoModel().cross?['1P9','5HP']:[];
   return has3pl(w)?[...ids,'1ZQ']:ids;
 }
 const scopeUrl = id => 'https://me.sap.com/processnavigator/globalSearch/'+id;
@@ -287,7 +293,7 @@ function renderScope(key){
     'Strategy 20 with conventional TAN controls as a client example.';
   $('scopeLinks').innerHTML='<ul>'+scopeIds(key,w).map(id=>
     `<li><a href="${scopeUrl(id)}" target="_blank" rel="noopener noreferrer">${id} · ${scopeNames[id]}</a></li>`).join('')+'</ul>'+
-    (isMix(key)?'<p class="small">The combined order and warehouse topology are architecture examples. The scope links cover individual process references.</p>':'');
+    (key==='sto'?'<p class="small">See <a href="'+stoSource+'">SAP stock transport procedures</a> for the same-company and classic cross-company flows. 5HP is an advanced reference for cross-company transfers.</p>':isMix(key)?'<p class="small">The combined order and warehouse topology are architecture examples. The scope links cover individual process references.</p>':'');
   panel.classList.toggle('hidden',!comparison);
   panel.innerHTML=comparison?`<h3>Public Edition BJE · reference only</h3>
     <p class="note">Compare this separate Public Edition flow with the classic TAN on-premise/private example below. Use SAP Central Business Configuration and the BJE test script for the scoped release and country.</p>
@@ -299,6 +305,30 @@ function renderScope(key){
 function tableHtml(head,rows){return '<div class="tablewrap"><table><thead><tr>'+head.map(v=>'<th>'+esc(v)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
 render=function(resetFields=true){let {key,s,w}=ctx();let options=$('warehouse').options;for(let opt of options){opt.disabled=(opt.value==='3pl'&&(s.kind!=='out'||key==='inter'))||(opt.value==='hybrid'&&!isMix(key));}if(options[$('warehouse').selectedIndex]?.disabled){$('warehouse').value='im';}render0(resetFields);({key,s,w}=ctx());let t=settings();
 renderScope(key);
+const sto = key==='sto';
+$('stoControls').classList.toggle('hidden',!sto);
+$('warehouseLabel').textContent=sto?'Supplying warehouse':'Warehouse execution';
+for(const id of ['deliveryPolicy','atpMode','customerChannel']) $(id+'Control').classList.toggle('hidden',sto);
+if(sto){
+  const receive = val('stoReceive','im');
+  const receivingCompany = s.cross?org.stoCc:org.cc;
+  $('scenarioNote').textContent=s.note;
+  $('orgDiagram').innerHTML=tableHtml(['Supplying plant','Receiving plant'],[
+    [`${org.plant}/${org.sl} · company ${org.cc}`,`${org.stoPlant}/${org.stoSl} · company ${receivingCompany}`],
+    [w==='ewm'?`Embedded EWM ${org.wh}`:'Inventory Management',receive==='ewm'?`Embedded EWM ${org.stoWh}`:'Inventory Management']
+  ]);
+  $('orgWarning').textContent=org.plant===org.stoPlant?'Choose two different plants.':
+    s.cross&&org.cc===org.stoCc?'Choose two different company codes for cross-company STO.':'Verify supplying and receiving assignments in the target client.';
+  $('lanePanel').classList.toggle('hidden',true);
+  $('eventMatrix').innerHTML=tableHtml(['Source','Trigger','Internal communication'],[
+    ['STO','Purchasing release','Transfer order or warehouse instruction as configured'],
+    ['Replenishment delivery','Goods issue','Internal shipment advice if configured'],
+    ['Receiving plant','Goods receipt','Receipt status and open STO quantity'],
+    ...(s.cross?[['Internal invoice','Billing release','Intercompany invoice output as configured']]:[])
+  ]);
+  $('nfrCalc').textContent=`Peak design load: ${(t.orders/t.hours/3600*t.peak).toFixed(2)} STOs/sec · ${(t.orders/t.hours/3600*t.peak*t.lines).toFixed(2)} lines/sec. Validate against warehouse workload.`;
+  return;
+}
 if(isMto(key)){
   const lanes=lineModel(key,w,org);
   const tiles=$('tiles').querySelectorAll('b');
@@ -308,6 +338,135 @@ if(isMto(key)){
 }$('scenarioNote').textContent=s.note+(selectedVariant(key)==='tak'?' Dedicated TAK is a client design pending same-release VOV4/VOV5/VOV7 and copy-control evidence.':'')+(hasEwm(w)?' EWM support and special stock mappings must be verified in target release.':'')+(has3pl(w)?' External warehouse API and partner contract are release-dependent.':'');$('lanePanel').classList.toggle('hidden',s.kind!=='out');if(s.kind==='out'){let lanes=lineModel(key,w,org);$('lanes').innerHTML=tableHtml(['Item / product','Fulfillment','Strategy / requirement','SD controls','Billing type','Stock segment','Plant / storage','Execution system','Supply / commitment'],lanes.map(l=>[l.line+' / '+l.product,l.mode,l.strategy+' / '+l.req,l.group+' → '+l.item+' / '+l.schedule,l.billing,l.stock,l.plant+'/'+l.sl,l.warehouse,l.supply+'; '+l.promise]));$('lanePolicy').textContent=t.delivery==='partial'?'Partial shipments: release confirmed lines separately.':'Complete-delivery request: wait for all required lines; incompatible split criteria still require separate deliveries.';if(w==='3pl')$('orgDiagram').innerHTML=`<div class="row"><span class="tag">Company ${esc(org.cc)}</span> → <span class="tag teal">Sales area ${esc(org.so)}/${esc(org.dc)}/${esc(org.dv)}</span></div>`;if(has3pl(w))$('orgDiagram').innerHTML+=`<div class="row" style="margin-top:8px"><span class="tag">External plant ${esc(org.extPlant)}/${esc(org.extSl)}</span> → <span class="tag">Shipping ${esc(org.extShip)}</span> → <span class="tag teal">3PL ${esc(org.extPartner)}</span></div>`;if(w==='hybrid')$('orgDiagram').innerHTML+=`<div class="row" style="margin-top:8px"><span class="tag teal">EWM ${esc(org.wh)}</span> and 3PL are separate execution locations.</div>`;if(has3pl(w)&&org.plant===org.extPlant&&org.sl===org.extSl&&w==='hybrid')$('orgWarning').textContent='⚠ EWM and external WMS locations must not overlap.';}
 let rows=[['Sales order','Committed order save','OrderReceived','—'],['Sales order','Business acceptance / promise status','Acknowledgement','ORDERSP → 855']];if(s.kind==='out'||s.kind==='third')rows.push(['Delivery / supplier shipment','Committed GI or agreed shipment evidence','ShipmentDispatched','DESADV → 856 (or supplier-data mapping)'],['Delivery / carrier','Verified POD; all required deliveries for order-level event','OrderDelivered','Not 856']);rows.push(['Billing','Released billing / FI success per policy',s.kind==='in'?'CreditMemoIssued':'InvoiceIssued',t.channel==='pdf'?'Invoice PDF':t.channel==='edi'?'INVOIC → 810':'PDF and/or INVOIC → 810']);$('eventMatrix').innerHTML=tableHtml(['Source','Trigger','Canonical event / output','Partner format'],rows);$('nfrCalc').textContent=`Peak design load: ${(t.orders/t.hours/3600*t.peak).toFixed(2)} orders/sec · ${(t.orders/t.hours/3600*t.peak*t.lines).toFixed(2)} lines/sec · test at 2× peak. Targets are proposals, not measured SAP performance.`;};
 
+const stoSource = 'https://help.sap.com/docs/SAP_ERP/96bf9ad642cf4b26a29595e3d573fb8c/5213b953495bb44ce10000000a174cb4.html';
+const stoCrossSource = 'https://help.sap.com/docs/SAP_S4HANA_ON-PREMISE/91b21005dded4984bcccf4a69ae1300c/ba60bd534f22b44ce10000000a174cb4.html';
+refs.push(['SAP stock transport procedures and example document keys', stoSource],
+  ['S/4HANA cross-company STO with billing prerequisites', stoCrossSource]);
+orgFields.push(['stoPlant','Receiving plant','1200'],['stoSl','Receiving storage location','0002'],
+  ['stoCc','Receiving company code','2000'],['stoWh','Receiving EWM warehouse','E002']);
+for (const [id,,initial] of orgFields) if (!(id in org)) org[id] = initial;
+
+function stoModel(){
+  const cross = val('stoVariant','same') === 'cross';
+  return {cross, kind:'sto', title:'Transfer stock between plants (STO)',
+    desc:'Replenish a receiving plant from a supplying plant using a purchasing document and two-step shipping.',
+    note:cross?'Classic cross-company transfer with billing. Evaluate 5HP for monitored value chains and transfer-of-control requirements.':
+      'Two-step transfer within one company code. The receiving plant posts receipt after physical arrival.',
+    order:cross?'NB':'UB', item:cross?'Blank (standard PO item)':'U',
+    schedule:cross?'NC':'NN', delivery:cross?'NLCC':'NL', billing:cross?'IV':'No billing', movement:cross?'643':'641'};
+}
+S.sto = stoModel();
+
+function stoChecks(s,w){
+  const receiveEwm = val('stoReceive','im') === 'ewm';
+  return [
+    `Create ${s.order} in ME21N with item category ${s.item}. Check supplying and receiving plants, shipping data and confirmed quantities.`,
+    `Create ${s.delivery} from the STO due list. Confirm schedule category ${s.schedule}, picking and goods issue ${s.movement}${w==='ewm'?' in supplying EWM':''}. Test a partial shipment and verify open receipt quantity.`,
+    `Post 101 on physical arrival${receiveEwm?' using the supported inbound delivery and EWM receiving flow':''}. Verify received quantity and putaway, PO history and a receipt reversal.`,
+    s.cross?'Create the IV internal invoice from the eligible replenishment delivery. Reconcile supplier invoice, AP/AR, GR/IR, pricing and tax. Test a partial receipt and an invoice mismatch.':'Reconcile stock in transit and the inventory value through receipt. Confirm no customer or intercompany invoice is due.',
+    'Reconcile warehouse tasks, goods movements and PO history. Confirm replay does not create duplicate GI or GR.'
+  ];
+}
+function stoConfiguration(s,o,w,out){
+  const receiveEwm = val('stoReceive','im') === 'ewm';
+  const receivingCompany = s.cross ? o.stoCc : o.cc;
+  return [
+    mod('enterprise','Plants and company codes','Assign receiving and supplying plants before configuring purchasing and shipping.',[
+      step('stoOrg','Assign plants and storage locations','OX18 / OX09 / OVXC','Enterprise Structure → Assignment → Logistics',
+        'Assign plants to company codes. Maintain storage locations and assign the supplying shipping point.',
+        `${o.plant}/${o.sl} (${o.cc}) → ${o.stoPlant}/${o.stoSl} (${receivingCompany})`,
+        'Plant and company-code assignments match the variant.')
+    ]),
+    mod('procure','Stock transport purchasing','The receiving plant initiates replenishment.',[
+      step('stoMaster','Maintain stock transfer master data','BP / MM02 / ME11','Materials Management → Purchasing → Purchase Order → Set Up Stock Transport Order',
+        'Extend the material to both plants. Maintain receiving-plant customer and sales-area/shipping data. For billed cross-company transfers, maintain supplier representing the supplying plant, internal billing partner and applicable purchasing conditions.',
+        `Supplying plant ${o.plant}; receiving plant ${o.stoPlant}`,
+        'PO shipping data is populated and both plants can process the material.'),
+      step('stoPo','Configure the purchasing document and shipping assignment','SPRO / ME21N','Materials Management → Purchasing → Purchase Order → Set Up Stock Transport Order',
+        'Assign delivery type and checking rule by PO document type and supplying plant. Configure plant shipping data and two-step delivery settings. Review PO type, item category and field selection.',
+        `${s.order} / ${s.item} → ${s.delivery}`,
+        'Create an STO and verify delivery eligibility in the purchasing delivery due list.')
+    ]),
+    mod('atp','Availability and shipment timing','Check supplying-plant availability and required arrival date.',[
+      step('stoAtp','Set the STO checking rule','SPRO / ME23N','Purchasing → Set Up Stock Transport Order → Assign Delivery Type and Checking Rule',
+        'Validate checking group/rule and eligible supply in the supplying plant. Plan against the receipt date and route lead time.',
+        'PO shipping availability is governed by the STO assignment.',
+        'Test shortage, partial quantity and changed receipt date.')
+    ]),
+    mod('delivery','Outbound shipping and receiving','Post goods issue and goods receipt separately.',[
+      step('stoGi','Ship from the supplying plant','VL10B / VL02N / VOV6','Logistics Execution → Shipping → Deliveries; SD → Schedule Lines',
+        'Check the replenishment delivery, schedule line and movement. Pick and post goods issue from the supplying warehouse.',
+        `${s.delivery} / ${s.schedule} → ${s.movement}`,
+        s.cross?'Check open receipt quantity and the cross-company transit view. Classic 643 does not create the same stock-in-transit balance as 641.':'Check stock in transit and PO history after goods issue.'),
+      step('stoGr','Receive at the destination','MIGO / VL31N (where used)','Materials Management → Inventory Management → Goods Receipt',
+        'Post receipt against the STO or configured inbound delivery. Check accepted quantities, ownership and reversals.',
+        `101 → ${o.stoPlant}/${o.stoSl}`,
+        'Reconcile partial receipts, stock balances and the open STO quantity.')
+    ]),
+    ...((w==='ewm'||receiveEwm)?[mod('ewm','EWM warehouse execution','Configure the outbound and inbound warehouse independently.',[
+      ...(w==='ewm'?[step('stoEwmOut','Distribute replenishment delivery to supplying EWM','/SCWM/IMG / /SCWM/MON','EWM → Interfaces → ERP Integration',
+        'Map supplying plant/storage location and replenishment delivery. Pick, pack and confirm GI in EWM.',
+        `${o.plant}/${o.sl} → ${o.wh}`,'S/4HANA records one goods issue and updates the outbound delivery.')]:[]),
+      ...(receiveEwm?[step('stoEwmIn','Receive and put away in receiving EWM','/SCWM/IMG / /SCWM/MON','EWM → Interfaces → ERP Integration; Goods Receipt',
+        'Configure the supported inbound delivery process at the receiving plant. Post receipt and confirm putaway in EWM.',
+        `${o.stoPlant}/${o.stoSl} → ${o.stoWh}`,'S/4HANA records one receipt against the correct PO and updates receiving inventory.')]:[])
+    ])]:[]),
+    mod('billing','Billing and invoice verification','Billing depends on the selected STO variant.',[
+      s.cross ? step('stoInvoice','Configure internal billing and invoice verification','VOFA / VTFL / VF04 / MIRO',
+        'SD → Billing → Copying Control; Materials Management → Logistics Invoice Verification',
+        'Maintain delivery-to-billing copy control and internal pricing/partner settings. Match receiving-company supplier invoice to the STO and goods receipt under the configured invoice verification policy.',
+        'NLCC → IV internal billing; receiving-company supplier invoice via configured process.',
+        'Verify invoice eligibility, quantity, tax, price, cancellation and AP/AR reconciliation.')
+        : step('stoNoBill','Verify billing exclusion','VOV7 / VF04','SD → Sales Document Items; SD → Billing',
+          'Check that the standard same-company transfer item is excluded from billing.',
+          'UB / NL with no invoice in this blueprint.','No billing due item is generated.')
+    ]),
+    mod('finance','FI and inventory reconciliation','Illustrative postings depend on valuation, transfer price and tax.',[
+      step('stoFi','Reconcile inventory and accounting','OBYC / VKOA / ME23N','MM → Valuation and Account Assignment; SD → Account Assignment/Costing',
+        'Reconcile supplying and receiving inventory, quantities and values. For billed transfers, validate intercompany receivables/payables, revenue, COGS and GR/IR.',
+        s.cross?'Cross-company valuation, GR/IR and internal settlement.':'Inventory and stock in transit within the same legal entity.',
+        'Match material and FI documents to PO history. Test reversals.')
+    ]),
+    mod('output','Transfer communications','Coordinate supplying and receiving warehouses.',[
+      step('stoOutput','Set internal transfer communications',out==='opd'?'OPD / Integration monitoring':'NACE / WE20',
+        'Application-specific output management and integration setup',
+        'If required, send STO and shipment notice to the internal partner. Correlate quantities to PO and delivery. Enable invoice output only for the billed variant.',
+        s.cross?'Internal shipment notice and IV output as configured.':'Internal shipment notice if required.',
+        'Replay a shipment message and reconcile the existing receipt status.')
+    ]),
+    mod('nfr','Operational readiness','Size warehouse processing and monitor open transfers.',[
+      step('stoRecon','Monitor transfer backlog and mismatches','ME23N / /SCWM/MON / integration monitoring','Operations → warehouse and purchasing monitoring',
+        'Monitor aged open receipts, stock-in-transit balances where applicable, stuck warehouse messages, and invoice mismatches.',
+        `${settings().orders} documents/day as sizing input; validate with STO workload`,'Test partial transfer, reversals, duplicate messages and recovery.')
+    ])
+  ];
+}
+
+const salesConfig=config, salesFlow=flow, salesMatrix=matrix, salesTests=tests, salesPostings=postings;
+config=(s,o,w,out,k)=>k==='sto'?stoConfiguration(s,o,w,out):salesConfig(s,o,w,out,k);
+flow=(s,w,k)=>k!=='sto'?salesFlow(s,w,k):[
+  ['Stock transport order',s.order,'procure'],['Availability','Supplying plant','atp'],
+  ['Replenishment delivery',s.delivery,'delivery'],['Goods issue',s.movement,w==='ewm'?'ewm':'delivery'],
+  ['Goods receipt','101',val('stoReceive','im')==='ewm'?'ewm':'delivery'],
+  ...(s.cross?[['Internal invoice','IV','billing']]:[]),['Reconciliation','Inventory and FI','finance']
+];
+matrix=(s,o,w,out,k)=>k!=='sto'?salesMatrix(s,o,w,out,k):[
+  ['PO and shipping',`PO type + supplying plant ${o.plant}`,`${s.order} / ${s.item} → ${s.delivery}`,'SPRO / ME23N'],
+  ['Receiving location','STO item and receiving warehouse assignment',`${o.stoPlant}/${o.stoSl}`,'ME23N / SPRO'],
+  ['Schedule and issue','Replenishment delivery item controls',`${s.schedule} / ${s.movement}`,'VOV6 / VL03N'],
+  ['Goods receipt','STO or inbound delivery reference','101','MIGO / EWM'],
+  ['Billing','Invoice relevance and delivery copy control',s.billing,s.cross?'VOV7 / VTFL':'VOV7']
+];
+tests=(s,w,k)=>k==='sto'?stoChecks(s,w):salesTests(s,w,k);
+postings=(s,k)=>k!=='sto'?salesPostings(s,k):s.cross?[
+  ['Supply goods issue','Stock decreases in the supplying company. Inventory and COGS depend on valuation and account determination.'],
+  ['Receiving goods receipt','Dr inventory / Cr GR/IR in the illustrated valuated PO flow.'],
+  ['Internal invoices','Supplying company: Dr intercompany receivable / Cr internal revenue and applicable tax. Receiving company: clear GR/IR and post applicable tax or differences against intercompany payable.']
+]:[
+  ['Stock transfer','Stock leaves the supplying plant and is shown in transit until receipt. Valuation and any FI document depend on plant valuation and account determination.'],
+  ['Goods receipt','Receiving stock increases and transit quantity clears. Reconcile inventory and PO history.']
+];
+
 const scenarioGroups = [
   ['Sales and returns', [
     ['standard', 'Sell from stock'],
@@ -315,19 +474,20 @@ const scenarioGroups = [
     ['third', 'Drop-ship from a supplier'],
     ['service', 'Bill for a service']
   ]],
-  ['Production and mixed orders', [
+  ['Make-to-order production', [
     ['mto', 'Make to order (MTO)'],
     ['mixed', 'Combine MTO and stock items']
   ]],
   ['Intercompany and international sales', [
-    ['inter', 'Sell through another company code'],
+    ['inter', 'Sell across company codes'],
     ['international', 'Ship internationally through a 3PL'],
     ['globalmix', 'Ship a mixed order internationally']
-  ]]
+  ]],
+  ['Stock transfers', [['sto', 'Transfer stock between plants (STO)']]]
 ];
 $('scenario').innerHTML = scenarioGroups.map(([label, options]) =>
   `<optgroup label="${esc(label)}">${options.map(([key, name]) =>
     `<option value="${esc(key)}">${esc(name)}</option>`).join('')}</optgroup>`
 ).join('');
-$('sources').innerHTML='<ul>'+refs.map(([l,u])=>`<li><a href="${u}" target="_blank" rel="noopener noreferrer">${esc(l)}</a></li>`).join('')+'</ul>';loadOrg();['scenario','warehouse','mtoVariant','outputFramework','deliveryPolicy','atpMode','customerChannel'].forEach(id=>$(id).onchange=()=>{if(id==='scenario'){let k=$('scenario').value;if(k==='international')$('warehouse').value='3pl';else if(k==='globalmix')$('warehouse').value='hybrid';else if($('warehouse').value==='hybrid'&&!isMix(k))$('warehouse').value='im';}$('search').value='';render();});['nfrOrders','nfrLines','nfrHours','nfrPeak'].forEach(id=>$(id).oninput=()=>render(false));$('search').oninput=renderModules;$('expand').onclick=()=>document.querySelectorAll('details.module').forEach(d=>d.open=true);$('collapse').onclick=()=>document.querySelectorAll('details.module').forEach(d=>d.open=false);$('reset').onclick=()=>{if(confirm('Reset checked steps for this scenario and selected frameworks?')){done.clear();saveDone();renderModules();}};$('export').onclick=csv;$('print').onclick=()=>{let q=$('search').value;$('search').value='';renderModules();document.querySelectorAll('details.module').forEach(d=>d.open=true);window.print();$('search').value=q;renderModules();};render();
+$('sources').innerHTML='<ul>'+refs.map(([l,u])=>`<li><a href="${u}" target="_blank" rel="noopener noreferrer">${esc(l)}</a></li>`).join('')+'</ul>';loadOrg();['scenario','warehouse','mtoVariant','stoVariant','stoReceive','outputFramework','deliveryPolicy','atpMode','customerChannel'].forEach(id=>$(id).onchange=()=>{if(id==='scenario'){let k=$('scenario').value;if(k==='international')$('warehouse').value='3pl';else if(k==='globalmix')$('warehouse').value='hybrid';else if($('warehouse').value==='hybrid'&&!isMix(k))$('warehouse').value='im';}$('search').value='';render();});['nfrOrders','nfrLines','nfrHours','nfrPeak'].forEach(id=>$(id).oninput=()=>render(false));$('search').oninput=renderModules;$('expand').onclick=()=>document.querySelectorAll('details.module').forEach(d=>d.open=true);$('collapse').onclick=()=>document.querySelectorAll('details.module').forEach(d=>d.open=false);$('reset').onclick=()=>{if(confirm('Reset checked steps for this scenario and selected frameworks?')){done.clear();saveDone();renderModules();}};$('export').onclick=csv;$('print').onclick=()=>{let q=$('search').value;$('search').value='';renderModules();document.querySelectorAll('details.module').forEach(d=>d.open=true);window.print();$('search').value=q;renderModules();};render();
 </script></body></html>
