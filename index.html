@@ -7,7 +7,7 @@
 
   <!-- Open Graph tags for LinkedIn / social sharing -->
   <meta property="og:title" content="Architecture Playground" />
-  <meta property="og:description" content="Interactive enterprise architecture tools by Rabindra Aryal for SAP S/4HANA configuration, eTOM process mapping, and BSS interaction design." />
+  <meta property="og:description" content="Interactive enterprise architecture tools by Rabindra Aryal for SAP S/4HANA, eTOM, BSS/OSS integration, and AI-enabled global eCommerce marketplace architecture." />
   <meta property="og:url" content="https://rabindra-aryal.github.io/architecture-playground/" />
   <meta property="og:type" content="website" />
 
@@ -29,7 +29,11 @@
       --purple: #818cf8;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
       font-family: 'Inter', sans-serif;
@@ -60,7 +64,7 @@
       padding: 64px 24px 80px;
     }
 
-    /* ── Header ── */
+    /* Header */
     .header {
       margin-bottom: 52px;
     }
@@ -101,7 +105,7 @@
       max-width: 560px;
     }
 
-    /* ── Tool cards ── */
+    /* Tool cards */
     .tools {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -121,7 +125,10 @@
 
     .card:hover {
       border-color: var(--border-hover);
-      box-shadow: 0 0 0 1px var(--border-hover), 0 8px 32px rgba(0,0,0,0.4), 0 0 40px var(--accent-glow);
+      box-shadow:
+        0 0 0 1px var(--border-hover),
+        0 8px 32px rgba(0,0,0,0.4),
+        0 0 40px var(--accent-glow);
       transform: translateY(-2px);
     }
 
@@ -182,7 +189,7 @@
       flex-shrink: 0;
     }
 
-    /* ── About card ── */
+    /* About card */
     .about-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -226,80 +233,151 @@
       margin-top: 3px;
     }
 
-    /* ── Back link (used inside the sub-tools) ── */
+    /* Mobile responsive layout */
     @media (max-width: 640px) {
-      .tools { grid-template-columns: 1fr; }
-      h1 { font-size: 26px; }
-      .container { padding: 40px 16px 60px; }
+      .tools {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      .container {
+        padding: 40px 16px 60px;
+      }
     }
   </style>
 </head>
+
 <body>
+
   <div class="container">
 
+    <!-- Page header -->
     <div class="header">
       <div class="eyebrow">Enterprise Architecture Tools</div>
+
       <h1>Architecture Playground</h1>
+
       <p class="subtitle">
-        Explore SAP S/4HANA order-to-cash configuration, map business processes with
-        eTOM, and design interactions across BSS/OSS systems.
+        Explore SAP S/4HANA order-to-cash configuration,
+        map business processes with eTOM, design interactions
+        across BSS/OSS systems, and experience AI-enabled
+        global eCommerce and marketplace architecture.
       </p>
     </div>
 
+    <!-- Start of tools grid -->
     <div class="tools">
+
+      <!-- Tool 1: eTOM Explorer -->
       <div class="card">
         <span class="card-tag">Explorer</span>
+
         <h2>eTOM Simplified Explorer</h2>
+
         <p>
           Clickable Level 0 → Level 2 model of eTOM, designed for architecture
           discussions and solution workshops.
         </p>
+
         <a class="btn" href="etom/etom-explorer.html">
           Open Explorer
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 16 16" fill="none"
+               stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 8h10M9 4l4 4-4 4"/>
           </svg>
         </a>
       </div>
 
+      <!-- Tool 2: BSS Interaction Designer -->
       <div class="card">
         <span class="card-tag">Designer</span>
+
         <h2>BSS Interaction Designer</h2>
+
         <p>
-          Enter a telecom use case and generate eTOM-aligned system interactions across
-          CRM, Product Catalog, OMS, Orchestration, Activation, and Billing.
+          Enter a telecom use case and generate eTOM-aligned system
+          interactions across CRM, Product Catalog, OMS,
+          Orchestration, Activation, and Billing.
         </p>
+
         <a class="btn" href="etom/etom-bss-interaction.html">
           Open Tool
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 16 16" fill="none"
+               stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 8h10M9 4l4 4-4 4"/>
           </svg>
         </a>
       </div>
+
+      <!-- Tool 3: SAP SD Configuration Explorer -->
       <div class="card">
         <span class="card-tag">Explorer</span>
+
         <h2>SAP SD Configuration Explorer</h2>
+
         <p>
-          Explore SAP S/4HANA order-to-cash configuration for nine scenarios,
-          including make-to-order, mixed fulfillment, and EWM and 3PL integration.
+          Explore SAP S/4HANA order-to-cash configuration for nine
+          scenarios, including make-to-order, mixed fulfillment,
+          and EWM and 3PL integration.
         </p>
+
         <a class="btn" href="sap/sap-sd-configuration-explorer.html">
           Open SAP Explorer
-          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg viewBox="0 0 16 16" fill="none"
+               stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 8h10M9 4l4 4-4 4"/>
           </svg>
         </a>
       </div>
-    </div>
 
+      <!-- Tool 4: Global Parts Marketplace -->
+      <div class="card">
+        <span class="card-tag">Prototype</span>
+
+        <h2>Global Parts Marketplace</h2>
+
+        <p>
+          Explore an AI-enabled eCommerce marketplace with live VIN
+          decoding, interactive parts catalogs, smart search,
+          global localization, dealer offers, and simulated
+          order fulfillment.
+        </p>
+
+        <a class="btn" href="ecommerce/parts-commerce-v4.html">
+          Open Prototype
+          <svg viewBox="0 0 16 16" fill="none"
+               stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 8h10M9 4l4 4-4 4"/>
+          </svg>
+        </a>
+      </div>
+
+    </div>
+    <!-- End of tools grid -->
+
+    <!-- About the author -->
     <div class="about-card">
       <div class="avatar">RA</div>
+
       <div class="about-text">
         <strong>Rabindra Aryal</strong>
-        <div class="role">Principal Architect · Telecom · API Platforms · BSS/OSS</div>
+
+        <div class="role">
+          Principal Architect · Enterprise Systems · API Platforms ·
+          Digital Commerce · AI
+        </div>
       </div>
     </div>
 
   </div>
+  <!-- End of main container -->
+
 </body>
 </html>
